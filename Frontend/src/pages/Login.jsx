@@ -7,7 +7,8 @@ export default function Login({ aoEntrar }) {
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
-  const mudar = (campo) => (evento) => setCampos({ ...campos, [campo]: evento.target.value })
+  const mudar = (campo) => (evento) =>
+    setCampos((atuais) => ({ ...atuais, [campo]: evento.target.value }))
 
   async function enviar(evento) {
     evento.preventDefault()
@@ -17,6 +18,7 @@ export default function Login({ aoEntrar }) {
       const usuario = criandoConta
         ? await servicoUsuarios.cadastrar({ ...campos, nome: campos.nome.trim(), email: campos.email.trim() })
         : await servicoUsuarios.entrar({ email: campos.email.trim(), senha: campos.senha })
+      setCampos({ nome: '', email: '', senha: '' })
       aoEntrar(usuario)
     } catch (e) {
       setErro(e.message)
@@ -33,13 +35,13 @@ export default function Login({ aoEntrar }) {
       </section>
 
       <section className="entrada-lado">
-        <form className="entrada-cartao" onSubmit={enviar}>
+        <form className="entrada-cartao" onSubmit={enviar} autoComplete="off">
           <h2>{criandoConta ? 'Criar conta' : 'Entrar'}</h2>
 
           {criandoConta && (
             <label className="campo">
               Nome
-              <input value={campos.nome} onChange={mudar('nome')} maxLength={100} autoComplete="name" required />
+              <input value={campos.nome} onChange={mudar('nome')} maxLength={100} autoComplete="off" required />
             </label>
           )}
           <label className="campo">
@@ -49,7 +51,7 @@ export default function Login({ aoEntrar }) {
               value={campos.email}
               onChange={mudar('email')}
               placeholder="voce@email.com"
-              autoComplete="email"
+              autoComplete="off"
               required
             />
           </label>
@@ -59,11 +61,12 @@ export default function Login({ aoEntrar }) {
               type="password"
               value={campos.senha}
               onChange={mudar('senha')}
-              minLength={criandoConta ? 6 : undefined}
-              autoComplete={criandoConta ? 'new-password' : 'current-password'}
+              minLength={criandoConta ? 15 : undefined}
+              maxLength={200}
+              autoComplete="new-password"
               required
             />
-            {criandoConta && <small className="dica">Use pelo menos 6 caracteres.</small>}
+            {criandoConta && <small className="dica">Use pelo menos 15 caracteres.</small>}
           </label>
 
           {erro && (
@@ -83,6 +86,7 @@ export default function Login({ aoEntrar }) {
               className="link"
               onClick={() => {
                 setCriandoConta(!criandoConta)
+                setCampos({ nome: '', email: '', senha: '' })
                 setErro('')
               }}
             >

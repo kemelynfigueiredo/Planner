@@ -1,7 +1,7 @@
 // Faz as chamadas HTTP para o backend (Flask). O login fica em um cookie,
 // que o navegador envia sozinho em cada chamada.
 
-const BASE = '/api/v1'
+const BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
 
 // O backend usa nomes em inglês nos campos; aqui eles aparecem em português nas mensagens de erro
 const NOMES_DOS_CAMPOS = {
@@ -29,7 +29,7 @@ function montarMensagemDeErro(corpo) {
 }
 
 export async function chamar(caminho, metodo = 'GET', corpo) {
-  const opcoes = { method: metodo, headers: {} }
+  const opcoes = { method: metodo, headers: {}, credentials: 'include' }
   if (corpo !== undefined) {
     opcoes.headers['Content-Type'] = 'application/json'
     opcoes.body = JSON.stringify(corpo)
